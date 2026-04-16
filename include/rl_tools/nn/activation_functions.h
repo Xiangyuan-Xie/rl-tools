@@ -11,13 +11,14 @@ namespace rl_tools::nn::activation_functions {
     enum ActivationFunction{
         IDENTITY,
         RELU,
+        ELU,
         GELU,
         TANH,
         FAST_TANH,
         SIGMOID
     };
     template<enum ActivationFunction F>
-    constexpr bool check_activation_function = F == IDENTITY || F == RELU || F == GELU || F == TANH || F == FAST_TANH || F == SIGMOID;
+    constexpr bool check_activation_function = F == IDENTITY || F == RELU || F == ELU || F == GELU || F == TANH || F == FAST_TANH || F == SIGMOID;
 }
 RL_TOOLS_NAMESPACE_WRAPPER_END
 RL_TOOLS_NAMESPACE_WRAPPER_START
@@ -32,6 +33,9 @@ namespace rl_tools{
         }
         else if constexpr(F == RELU){
             return math::max(DEVICE(), x, (T)0);
+        }
+        else if constexpr(F == ELU){
+            return x > (T)0 ? x : math::exp(DEVICE(), x) - (T)1;
         }
         else if constexpr(F == GELU){
             constexpr T a = math::FRAC_2_SQRTPI<T> * math::SQRT1_2<T> * (T)0.5;
@@ -62,6 +66,9 @@ namespace rl_tools{
         else if constexpr(F == RELU){
             return x > 0 ? 1 : 0;
         }
+        else if constexpr(F == ELU){
+            return x > (T)0 ? (T)1 : math::exp(DEVICE(), x);
+        }
         else if constexpr(F == GELU){
             constexpr T a = math::FRAC_2_SQRTPI<T> * math::SQRT1_2<T> * (T)0.5;
             constexpr T b = 0.044715f;
@@ -91,6 +98,9 @@ namespace rl_tools{
         }
         else if constexpr(F == RELU){
             return "RELU";
+        }
+        else if constexpr(F == ELU){
+            return "ELU";
         }
         else if constexpr(F == GELU){
             return "GELU";
